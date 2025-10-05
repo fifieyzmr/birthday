@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Happy Birthday Babe &lt;3</title>
+<style>
+  :root{
+    --bg:#0b0f12;
+    --card:#0f1416;
+    --accent:#b89b66;
+    --text:#e9eef6;
+    --muted:#9aa3aa;
+    --tile-bg: rgba(255,255,255,0.03);
+    --tile-active-bg: rgba(184,155,102,0.10);
+  }
+  *{box-sizing:border-box}
+  html,body{
+    height:100%;
+    margin:0;
+    font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased
+  }
+  .bg{
+    position:fixed;
+    inset:0;
+    background:linear-gradient(rgba(11,15,18,0.45),rgba(11,15,18,0.45)),
+               url('bg.jpeg') center/cover no-repeat;
+    z-index:0;
+  }
+
+  .layout{
+    position:relative;
+    z-index:2;
+    min-height:100vh;
+    display:grid;
+    place-items:center;
+    padding:28px;
+  }
+  .card{
+    width:min(920px,96vw);
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    backdrop-filter:blur(4px);
+    border-radius:18px;
+    padding:28px;
+    box-shadow:0 10px 40px rgba(2,6,10,0.55);
+  }
+
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:6px;
+  }
+  header h1{
+    margin:0;
+    font-size:1.9rem;
+    color:var(--accent);
+    letter-spacing:0.2px;
+    text-align:center;
+  }
+  header .subtitle{
+    color:var(--muted);
+    font-size:0.95rem;
+    text-align:center;
+  }
+
+  .gameArea{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+    margin-top:18px;
+  }
+  #game{
+    width:260px;
+    height:260px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    align-content:center;
+  }
+  .tile{
+    background:var(--tile-bg);
+    border:1px solid rgba(255,255,255,0.03);
+    height:76px;
+    border-radius:10px;
+    display:grid;
+    place-items:center;
+    font-weight:700;
+    color:var(--muted);
+    touch-action:manipulation;
+    user-select:none;
+    transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .tile.active{
+    background:var(--tile-active-bg);
+    color:var(--accent);
+    transform:scale(1.05);
+    box-shadow:0 10px 30px rgba(184,155,102,0.12), inset 0 0 18px rgba(184,155,102,0.06);
+  }
+
+  .infoRow{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    justify-content:center;
+    margin-top:6px;
+  }
+  .instructions{color:var(--muted);font-weight:600}
+  .status{color:var(--muted);font-weight:700}
+
+  #wishBox{
+    display:none;
+    margin-top:18px;
+    padding:30px;
+    border-radius:14px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));
+    backdrop-filter:blur(4px);
+    text-align:center;
+  }
+  #wishBox p{
+    color:var(--text);
+    line-height:1.6;
+    margin:0 0 8px 0;
+  }
+  #wishBox .love{
+    margin-top:10px;
+    font-weight:700;
+    color:var(--muted);
+  }
+
+  .hearts{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:5;
+    overflow:hidden;
+  }
+  .heart{
+    position:absolute;
+    font-size:20px;
+    color:#ff6b7a;
+    opacity:0;
+    transform:translateY(0) scale(0.95);
+    animation:heartFloat 2.8s ease forwards;
+  }
+  @keyframes heartFloat{
+    0%{opacity:1;transform:translateY(0) scale(1)}
+    60%{opacity:0.9;transform:translateY(-30vh) scale(1.45)}
+    100%{opacity:0;transform:translateY(-60vh) scale(1.8)}
+  }
+
+  #particleCanvas{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+  }
+
+  .explain{
+    color:var(--muted);
+    font-size:0.92rem;
+    text-align:center;
+    margin-top:6px;
+    max-width:760px;
+  }
+
+  @media (max-width:640px){
+    header h1{font-size:1.6rem}
+    .tile{height:66px}
+  }
+</style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <div id="startOverlay" style="position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(0deg,rgba(2,4,5,0.6),rgba(2,4,5,0.6));z-index:6">
+    <button id="startBtn" style="background:transparent;border:2px solid var(--accent);color:var(--accent);padding:14px 22px;border-radius:12px;font-weight:700;font-size:16px">TAP TO START</button>
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <header>
+        <h1 id="mainTitle">Happy Birthday Babe &lt;3</h1>
+        <div class="subtitle" id="sub1">Mini game first — win to reveal the message</div>
+        <div class="subtitle" id="sub2">Tap the box that lights up • 5 hits to win</div>
+      </header>
+
+      <div class="gameArea">
+        <div id="game"></div>
+        <div class="explain" id="explainText">
+          When a box lights up, tap it quickly! Each correct tap counts as one hit.
+        </div>
+        <div class="infoRow">
+          <div class="instructions" id="instructionsText">Tap the box that lights up • 5 hits to win</div>
+          <div class="status" id="statusText">0 / 5</div>
+        </div>
+
+        <div id="wishBox">
+          <p>
+            Happy birthday to the one who makes every day feel lighter, warmer, and better. Watching you grow, pursue , and become the person you are today is such a blessing. I’m so proud of you , not just for what you do, but for who you are. I hope this year brings you closer to your dreams, fills your days with happiness, and surrounds you with love . Here’s to more memories and laughter .
+          </p>
+          <div class="love">Love you lots ♥</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hearts" id="hearts"></div>
+  <canvas id="particleCanvas"></canvas>
+  <audio id="audio" src="beseday.mp3" preload="auto" loop></audio>
+
+<script>
+const startOverlay=document.getElementById('startOverlay');
+const startBtn=document.getElementById('startBtn');
+const audio=document.getElementById('audio');
+const gameEl=document.getElementById('game');
+const statusText=document.getElementById('statusText');
+const wishBox=document.getElementById('wishBox');
+const instructionsText=document.getElementById('instructionsText');
+const sub1=document.getElementById('sub1');
+const sub2=document.getElementById('sub2');
+const explainText=document.getElementById('explainText');
+const particleCanvas=document.getElementById('particleCanvas');
+const heartsContainer=document.getElementById('hearts');
+
+let tiles=[],score=0,activeIndex=-1,running=false,highlightInterval=null;
+
+function createTiles(){
+  gameEl.innerHTML='';
+  tiles=[];
+  for(let i=0;i<9;i++){
+    const t=document.createElement('div');
+    t.className='tile';
+    t.dataset.index=i;
+    gameEl.appendChild(t);
+    tiles.push(t);
+    t.addEventListener('pointerdown',()=>onTilePress(i));
+  }
+}
+function highlightRandom(){
+  if(!running)return;
+  tiles.forEach(t=>t.classList.remove('active'));
+  activeIndex=Math.floor(Math.random()*tiles.length);
+  tiles[activeIndex].classList.add('active');
+}
+function onTilePress(index){
+  if(!running)return;
+  if(index===activeIndex){
+    score++;
+    statusText.textContent=`${score} / 5`;
+    tiles[activeIndex].classList.remove('active');
+    if(score>=5){winSequence();return;}
+    setTimeout(()=>{if(running)highlightRandom();},260);
+  }
+}
+function fadeOut(el,ms){
+  if(!el)return;
+  el.style.transition=`opacity ${ms}ms ease, transform ${ms}ms ease`;
+  el.style.opacity=1;
+  requestAnimationFrame(()=>{
+    el.style.opacity=0;
+    el.style.transform='translateY(-8px)';
+  });
+  setTimeout(()=>{el.style.display='none';},ms+20);
+}
+function winSequence(){
+  running=false;
+  clearInterval(highlightInterval);
+  tiles.forEach(t=>t.classList.remove('active'));
+  fadeOut(instructionsText,400);
+  fadeOut(sub1,400);
+  fadeOut(sub2,400);
+  fadeOut(explainText,400);
+  fadeOut(gameEl,500);
+  setTimeout(()=>{
+    wishBox.style.display='block';
+    spawnHearts(36);
+    setInterval(()=>spawnHearts(12),2300);
+  },500);
+}
+
+function spawnHearts(n){
+  for(let i=0;i<n;i++){
+    const h=document.createElement('div');
+    h.className='heart';
+    h.textContent='♥';
+    const size=Math.floor(Math.random()*26)+12;
+    h.style.fontSize=size+'px';
+    h.style.left=(10+Math.random()*80)+'%';
+    h.style.bottom=(2+Math.random()*8)+'%';
+    h.style.animationDelay=(Math.random()*0.8)+'s';
+    heartsContainer.appendChild(h);
+    setTimeout(()=>h.remove(),3200+(Math.random()*800));
+  }
+}
+
+const ctx=particleCanvas.getContext('2d');
+let W=particleCanvas.width=window.innerWidth,H=particleCanvas.height=window.innerHeight;
+window.addEventListener('resize',()=>{W=particleCanvas.width=window.innerWidth;H=particleCanvas.height=window.innerHeight;});
+const words=['Happy','Birthday'];let particles=[];
+function makeParticle(){
+  particles.push({x:Math.random()*W,y:H+(10+Math.random()*200),vx:(Math.random()-0.5)*0.3,vy:-(0.4+Math.random()*0.8),size:22+Math.random()*20,opacity:0.08+Math.random()*0.14,text:words[Math.floor(Math.random()*words.length)]});
+}
+for(let i=0;i<50;i++)makeParticle();
+function updateParticles(){
+  ctx.clearRect(0,0,W,H);
+  ctx.textAlign='center';
+  for(let p of particles){
+    ctx.fillStyle=`rgba(230,238,246,${p.opacity})`;
+    ctx.font=`600 ${p.size}px Poppins`;
+    ctx.fillText(p.text,p.x,p.y);
+    p.x+=p.vx;p.y+=p.vy;p.opacity-=0.0006;
+    if(p.y<-80||p.opacity<=0){
+      p.x=Math.random()*W;
+      p.y=H+(10+Math.random()*200);
+      p.vx=(Math.random()-0.5)*0.3;
+      p.vy=-(0.4+Math.random()*0.8);
+      p.size=22+Math.random()*20;
+      p.opacity=0.08+Math.random()*0.14;
+      p.text=words[Math.floor(Math.random()*words.length)];
+    }
+  }
+  requestAnimationFrame(updateParticles);
+}
+function startAll(){
+  startOverlay.style.display='none';
+  audio.currentTime=0;
+  audio.play().catch(()=>{});
+  running=true;score=0;
+  statusText.textContent='0 / 5';
+  createTiles();
+  highlightRandom();
+  highlightInterval=setInterval(()=>{if(running)highlightRandom();},900);
+  updateParticles();
+}
+startBtn.addEventListener('click',startAll);
+</script>
+</body>
+</html>
